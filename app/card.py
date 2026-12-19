@@ -135,7 +135,8 @@ def png(cid, mat):
         dr.text((X + 240, y + (rh - 10) / 2), val, font=fv, fill=ink, anchor='lm')
         y += rh
     fr = ImageFont.truetype(FR, 18)
-    dr.text((X, H - 34), 'kurage.exbridge.jp/kbousai.php　自分の住所で確かめられます', font=fr, fill='#5d6b7a', anchor='lm')
+    footer = os.environ.get('KBOUSAI_CARD_FOOTER', 'kurage.exbridge.jp/kbousai.php　自分の住所で確かめられます')
+    dr.text((X, H - 34), footer, font=fr, fill='#5d6b7a', anchor='lm')
     dr.text((W - X, H - 34), '国の想定（国土数値情報）と自治体のハザードマップから', font=fr, fill='#5d6b7a', anchor='rm')
     img.save(p, optimize=True)
     return p
