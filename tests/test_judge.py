@@ -134,3 +134,11 @@ def test_when_without_typhoon_points_to_forecast():
     a = judge.answer(snap(), '10月1日はどう')
     assert any('台風が近づく時刻だけ' in x for x in a['lines'])
     assert any('forecast' in l['url'] for l in a['links'])
+
+
+def test_intent_of_en():
+    # flood を訳すと「浸水」になって大雨に入ってしまうので、英語は訳す前に見分ける（2026-12-19）
+    assert judge.intent_of_en('Is there a flood risk here?') == 'river'
+    assert judge.intent_of_en('Will it rain heavily?') == 'rain'
+    assert judge.intent_of_en('Where is the nearest shelter?') == 'shelter'
+    assert judge.intent_of_en('Should I evacuate?') is None

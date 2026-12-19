@@ -143,11 +143,11 @@ def api_ask(request: Request, q: str = '', lat: float = None, lon: float = None,
     msg_ja = msg
     if lang not in ('ja', 'easy') and msg and not any(any(w in msg for w in ws) for _, _, ws in judge.INTENTS):
         msg_ja = to_japanese(msg)
-    intent = judge.intent_of(msg_ja)
+    intent = (lang == 'en' and judge.intent_of_en(msg)) or judge.intent_of(msg_ja)
     hz = sources.REFUGE_HAZARD.get(intent, '')
     key = ('snap', round(lat, 4), round(lon, 4), hz)
     snap = sources.cached(key, 120, lambda: sources.snapshot(lat, lon, addr, ip, hz))
-    ans = judge.answer(snap, msg_ja)
+    ans = judge.answer(snap, msg_ja, intent)
     tok = _remember(judge.facts_for_ai(snap, ans), msg, lang)
     area = sources.area_of(lat, lon)
     # 防災カードの材料（市区町村と想定の行だけ。緯度経度・住所は入れない）

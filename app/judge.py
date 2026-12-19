@@ -21,6 +21,26 @@ INTENTS = [
     ('shelter', '避難先', ('避難所', '避難場所', 'どこに逃げ', 'どこへ逃げ', 'どこに行', '逃げる場所')),
     ('evacuate', '避難の判断', ('逃げ', '避難', '危ない', '大丈夫', '安全', 'どうすれば', 'どうしたら')),
 ]
+# 英語の質問は訳す前にこの語で見分ける（訳すと flood が「浸水」になり大雨に入ってしまうため・2026-12-19）
+EN_INTENTS = [
+    ('tsunami', ('tsunami',)),
+    ('typhoon', ('typhoon', 'hurricane', 'cyclone')),
+    ('landslide', ('landslide', 'mudslide', 'debris flow', 'slope failure')),
+    ('river', ('flood', 'river', 'overflow', 'levee', 'embankment')),
+    ('rain', ('rain', 'downpour', 'waterlogging')),
+    ('shelter', ('shelter', 'evacuation center', 'evacuation site', 'where should i go', 'where to go')),
+]
+_EN_RE = [(k, re.compile(r'\b(' + '|'.join(re.escape(w) for w in ws) + r')', re.I)) for k, ws in EN_INTENTS]
+
+
+def intent_of_en(msg):
+    """英語の質問の種類。当たらなければ None（そのときは日本語に訳してから見分ける）"""
+    for key, rx in _EN_RE:
+        if rx.search(msg or ''):
+            return key
+    return None
+
+
 INTENT_LABEL = {k: lab for k, lab, _ in INTENTS}
 INTENT_LABEL['when'] = 'いつ・見通し'
 
@@ -173,9 +193,9 @@ def _filter_signals(sig, intent):
     return [x for x in sig if any(k in x[1] for k in keys)]
 
 
-def answer(s, msg):
+def answer(s, msg, intent=None):
     """規則による答え。返すのは画面に出す文と、どのカードを開くか。"""
-    intent = intent_of(msg)
+    intent = intent or intent_of(msg)
     sig_all = _signals(s)
     sig = _filter_signals(sig_all, intent)
     level = sig[0][0] if sig else 0
